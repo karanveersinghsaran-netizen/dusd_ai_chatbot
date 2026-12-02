@@ -3,4 +3,4 @@
 # scripts/parse_lunch_menu.py) pulls in onnxruntime, which is large and has
 # lagged new Python releases (#199).
 -r requirements.txt
-pymupdf==2.1
+pymupdf==2.2
