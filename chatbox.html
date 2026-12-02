@@ -68,6 +68,10 @@
     --error-bubble-bg: #ffd7d5;
     --error-bubble-text: #7d0000;
     --link: #0060df;
+    /* Glyph tint for header/banner icons. The school colour in light mode;
+       every school colour is dark, so dark mode falls back to the text
+       colour rather than near-invisible navy-on-black. */
+    --tint: var(--user-bubble-bg);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -83,6 +87,7 @@
       --error-bubble-bg: #3a1618;
       --error-bubble-text: #ff8a80;
       --link: #6ea8ff;
+      --tint: var(--text);
     }
   }
 
@@ -92,6 +97,7 @@
      an explicit choice always wins over the OS setting; no attribute at
      all falls back to following the OS setting as before. */
   :root[data-theme="light"] {
+    --tint: var(--user-bubble-bg);
     --bg: #f5f5f7;
     --surface: #ffffff;
     --border: #d1d1d6;
@@ -106,6 +112,7 @@
     --link: #0060df;
   }
   :root[data-theme="dark"] {
+    --tint: var(--text);
     --bg: #000000;
     --surface: #1c1c1e;
     --border: #38383a;
@@ -179,6 +186,7 @@
     --error-bubble-bg: #3a0000;
     --error-bubble-text: #ff8a80;
     --link: #7fdbff;
+    --tint: var(--text);
   }
 
   /* Reduced motion: automatic (OS prefers-reduced-motion) and a manual
@@ -195,6 +203,17 @@
   :root[data-motion="reduce"] #messages { scroll-behavior: auto; }
 
   * { box-sizing: border-box; }
+
+  /* Shared icon style for the sprite at the top of <body>. */
+  .icon {
+    width: 20px; height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   /* overflow: hidden alone isn't enough on every mobile browser: focusing
      #input near the bottom of the screen still triggers some engines'
      (notably Android Chrome) native "scroll the focused element into view"
@@ -300,20 +319,20 @@
      permanently on-screen. Sized a bit larger than the old 30px icon
      circles for a more deliberate, thumb-friendly target. */
   #menu-btn {
-    width: 38px; height: 38px;
+    width: 36px; height: 36px;
     padding: 0;
-    color: var(--text);
+    color: var(--tint);
     background: transparent;
-    border: 1px solid var(--border);
+    border: none;
     border-radius: 50%;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
-  #menu-btn svg { width: 20px; height: 20px; fill: currentColor; }
+  header .icon { width: 22px; height: 22px; }
   #menu-btn:active { opacity: 0.6; }
   @media (hover: hover) {
-    #menu-btn:hover { background: var(--border); }
+    #menu-btn:hover { background: rgba(127, 127, 127, 0.12); }
   }
 
   /* Bell schedule link — a real, always-visible <a>, not something the user
@@ -325,20 +344,19 @@
      reasoning already applied to Install (see #install-banner). href is set
      by applySchoolTheme() below, from the pinned school's bell_schedule_url. */
   #bell-schedule-link {
-    width: 38px; height: 38px;
-    color: var(--text);
+    width: 36px; height: 36px;
+    color: var(--tint);
     background: transparent;
-    border: 1px solid var(--border);
+    border: none;
     border-radius: 50%;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
-    font-size: 1.05rem;
     text-decoration: none;
   }
   #bell-schedule-link:active { opacity: 0.6; }
   @media (hover: hover) {
-    #bell-schedule-link:hover { background: var(--border); }
+    #bell-schedule-link:hover { background: rgba(127, 127, 127, 0.12); }
   }
 
   /* Instagram link — same "give it its own explicit control" exception as
@@ -347,20 +365,19 @@
      itself is an inline SVG (not an emoji) so it renders consistently
      instead of varying by platform emoji font. */
   #instagram-link {
-    width: 38px; height: 38px;
-    color: var(--text);
+    width: 36px; height: 36px;
+    color: var(--tint);
     background: transparent;
-    border: 1px solid var(--border);
+    border: none;
     border-radius: 50%;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
     text-decoration: none;
   }
-  #instagram-link svg { width: 20px; height: 20px; }
   #instagram-link:active { opacity: 0.6; }
   @media (hover: hover) {
-    #instagram-link:hover { background: var(--border); }
+    #instagram-link:hover { background: rgba(127, 127, 127, 0.12); }
   }
 
   /* "What's new" button — hidden by default (only shown once the pinned
@@ -373,16 +390,15 @@
      when it's safe to stop showing itself. */
   #announcements-btn {
     position: relative;
-    width: 38px; height: 38px;
+    width: 36px; height: 36px;
     padding: 0;
-    color: var(--text);
+    color: var(--tint);
     background: transparent;
-    border: 1px solid var(--border);
+    border: none;
     border-radius: 50%;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
-    font-size: 1.05rem;
   }
   /* The unconditional display:flex above beats the UA stylesheet's
      [hidden] { display: none } on specificity (an ID selector always wins),
@@ -393,28 +409,15 @@
   #announcements-btn[hidden] { display: none; }
   #announcements-btn:active { opacity: 0.6; }
   @media (hover: hover) {
-    #announcements-btn:hover { background: var(--border); }
+    #announcements-btn:hover { background: rgba(127, 127, 127, 0.12); }
   }
-  /* Unread state (class toggled in wireAnnouncements() alongside the badge
-     dot): a soft pulsing ring, not just the small corner dot, since the dot
-     alone was easy to miss next to the other header icons. Motion draws the
-     eye without recoloring the whole button into something that reads as an
-     error/alert rather than "something's new". */
-  @keyframes announcements-pulse-ring {
-    0% { box-shadow: 0 0 0 0 rgba(224, 85, 63, 0.55); }
-    70% { box-shadow: 0 0 0 8px rgba(224, 85, 63, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(224, 85, 63, 0); }
-  }
-  #announcements-btn.has-unread {
-    animation: announcements-pulse-ring 2s ease-out infinite;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #announcements-btn.has-unread { animation: none; }
-  }
+  /* Unread state: just the badge dot below, the way iOS marks an app icon.
+     This used to add a pulsing glow ring too, which read as attention-
+     grabbing decoration rather than a notification. */
   .badge-dot {
     position: absolute;
-    top: 4px; right: 4px;
-    width: 9px; height: 9px;
+    top: 5px; right: 5px;
+    width: 8px; height: 8px;
     border-radius: 50%;
     background: #e0553f;
     border: 2px solid var(--surface);
@@ -465,13 +468,17 @@
   }
   .popover .close {
     float: right;
+    width: 28px; height: 28px;
+    padding: 0;
+    display: flex; align-items: center; justify-content: center;
     background: none;
     border: none;
-    font-size: 1.2rem;
+    border-radius: 50%;
     color: var(--text-muted);
     cursor: pointer;
-    margin: -6px -6px 0 8px;
+    margin: -6px -8px 0 8px;
   }
+  .popover .close .icon { width: 18px; height: 18px; }
   .popover kbd {
     display: inline-block;
     padding: 1px 6px;
@@ -510,9 +517,7 @@
     flex-shrink: 0;
     width: 22px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 1.05rem;
   }
-  .menu-row-icon svg { width: 20px; height: 20px; fill: currentColor; }
   .menu-row-label { flex: 1; min-width: 0; }
   .menu-row-value { flex-shrink: 0; color: var(--text-muted); font-size: 0.85rem; }
 
@@ -540,7 +545,8 @@
     flex-shrink: 0;
   }
   #install-banner.visible { display: flex; }
-  .install-banner-icon { flex-shrink: 0; font-size: 1.2rem; }
+  .install-banner-icon { flex-shrink: 0; display: flex; color: var(--tint); }
+  .install-banner-icon .icon { width: 22px; height: 22px; }
   .install-banner-text {
     flex: 1;
     min-width: 0;
@@ -568,7 +574,6 @@
     flex-shrink: 0;
     width: 28px; height: 28px;
     padding: 0;
-    font-size: 1.1rem;
     color: var(--text-muted);
     background: none;
     border: none;
@@ -607,7 +612,6 @@
     flex-shrink: 0;
     width: 28px; height: 28px;
     padding: 0;
-    font-size: 1.1rem;
     color: var(--text-muted);
     background: none;
     border: none;
@@ -652,6 +656,7 @@
 
   .help-actions { display: flex; flex-direction: column; gap: 8px; }
   .help-action-btn {
+    display: flex; align-items: center; gap: 10px;
     padding: 9px 12px;
     font-size: 0.9rem;
     font-family: inherit;
@@ -669,6 +674,7 @@
     background: var(--user-bubble-bg);
     border-color: var(--user-bubble-bg);
     text-align: center;
+    justify-content: center;
   }
   .help-action-btn.primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -814,7 +820,8 @@
     border-radius: 50%;
     flex-shrink: 0;
   }
-  .school-sheet-check { margin-left: auto; opacity: 0.9; flex-shrink: 0; }
+  .school-sheet-check { margin-left: auto; display: flex; color: var(--tint); }
+  .school-sheet-check .icon { width: 18px; height: 18px; stroke-width: 2.25; }
 
 
   /* Below ~420px the full "Middle School:" / "High School:" captions push
@@ -874,6 +881,42 @@
   .bubble p:first-child { margin-top: 0; }
   .bubble p:last-child { margin-bottom: 0; }
   .bubble a { color: var(--link); }
+
+  /* Reply markers (the agent writes "📍 Source", "🥗 Nutrition info") drawn
+     as icons instead — see decorateBotBubble(). */
+  .bubble .inline-icon {
+    width: 1.05em; height: 1.05em;
+    vertical-align: -0.18em;
+    color: var(--text-muted);
+  }
+
+  /* Thumbs up/down under a reply, replacing "Reply 1 👍 or 2 👎". */
+  .feedback-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(127, 127, 127, 0.25);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .feedback-row span { margin-right: 4px; }
+  .feedback-btn {
+    width: 32px; height: 32px;
+    padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    color: inherit;
+    cursor: pointer;
+  }
+  .feedback-btn .icon { width: 18px; height: 18px; }
+  .feedback-btn:active { opacity: 0.6; }
+  @media (hover: hover) {
+    .feedback-btn:hover { background: rgba(127, 127, 127, 0.15); color: var(--bot-bubble-text); }
+  }
 
   /* Restored-history divider (#73) — marks where server-side history ends
      and the live conversation resumes, so reopening the chatbox doesn't
@@ -942,13 +985,12 @@
     border: none;
     background: var(--user-bubble-bg);
     color: var(--user-bubble-text);
-    font-size: 1.2rem;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
   #send:disabled { opacity: 0.4; cursor: not-allowed; }
-  #send svg { width: 20px; height: 20px; fill: currentColor; }
+  #send .icon { width: 20px; height: 20px; stroke-width: 2.5; }
 
   /* Voice input (mic) button, styled to match #send. */
   #mic-btn {
@@ -961,7 +1003,6 @@
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
   }
-  #mic-btn svg { width: 20px; height: 20px; fill: currentColor; }
   #mic-btn.listening {
     background: #ff3b30;
     border-color: #ff3b30;
@@ -992,6 +1033,43 @@
 </style>
 </head>
 <body>
+  <!-- Icon set: Lucide v1.85.0 (https://lucide.dev, ISC licence), inlined as
+       one sprite so there's no extra request and every icon shares the same
+       stroke style. Apple's SF Symbols would be the obvious match for this
+       iOS-style UI, but their licence only covers apps on Apple platforms;
+       Lucide is the closest open equivalent. Instagram is hand-drawn in the
+       same style (Lucide dropped brand icons). Use as
+       <svg class="icon"><use href="#i-NAME"/></svg>. -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none" aria-hidden="true">
+    <symbol id="i-accessibility" viewBox="0 0 24 24"><path d="M13.76 17.5a5 5 0 00-6.88-6"/> <path d="M18 19v-5.78a1 1 0 00-1.196-.98L13 13"/> <path d="M4.24 14.5a5 5 0 006.88 6"/> <path d="m5 8 2.527-2.527a1 1 0 011.091-.215l4.802 2a.5.5 0 01.215.753L11.14 11.5"/> <circle cx="16" cy="4" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/> <path d="M12 19V5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 20v-9"/> <path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z"/> <path d="M14.12 3.88 16 2"/> <path d="M21 21a4 4 0 0 0-3.81-4"/> <path d="M21 5a4 4 0 0 1-3.55 3.97"/> <path d="M22 13h-4"/> <path d="M3 21a4 4 0 0 1 3.81-4"/> <path d="M3 5a4 4 0 0 0 3.55 3.97"/> <path d="M6 13H2"/> <path d="m8 2 1.88 1.88"/> <path d="M9 7.13V6a3 3 0 1 1 6 0v1.13"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol>
+    <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/> <circle cx="19" cy="12" r="1"/> <circle cx="5" cy="12" r="1"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol>
+    <symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/> <path d="M9 18h6"/> <path d="M10 22h4"/></symbol>
+    <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/> <circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/> <path d="M8 6v8"/></symbol>
+    <symbol id="i-message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <rect x="9" y="2" width="6" height="13" rx="3"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/> <path d="M21 3v5h-5"/> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/> <path d="M8 16H3v5"/></symbol>
+    <symbol id="i-salad" viewBox="0 0 24 24"><path d="M19.496 12a2.5 2.5 0 00.399-2.214A2 2 0 0020.32 6.5 2 2 0 0019 3a2 2 0 00-1.5.68 2 2 0 00-3.287.424 2.5 2.5 0 00-3.189 2.06A3 3 0 0012 12l4-4"/> <path d="M4 12a1 1 0 00-.99 1.133A9 9 0 0012 21a9 9 0 008.99-7.867A1 1 0 0020 12z"/> <path d="M7 21h10"/> <path d="M9.85 6.907A3.5 3.5 0 005.05 12"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13"/> <path d="m16 6-4-4-4 4"/> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/> <path d="M12 18h.01"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/> <path d="M12 2v2"/> <path d="M12 20v2"/> <path d="m4.93 4.93 1.41 1.41"/> <path d="m17.66 17.66 1.41 1.41"/> <path d="M2 12h2"/> <path d="M20 12h2"/> <path d="m6.34 17.66-1.41 1.41"/> <path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-thumbs-down" viewBox="0 0 24 24"><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/> <path d="M17 14V2"/></symbol>
+    <symbol id="i-thumbs-up" viewBox="0 0 24 24"><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/> <path d="M7 10v12"/></symbol>
+    <symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/> <path d="M16 9a5 5 0 0 1 0 6"/> <path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
   <header>
     <button id="school-switch-btn" class="title" type="button" aria-haspopup="dialog"
             aria-controls="school-sheet" aria-expanded="false" title="Switch school">
@@ -1006,24 +1084,19 @@
       </svg>
     </button>
     <a id="bell-schedule-link" href="#" target="_blank" rel="noopener noreferrer"
-       aria-label="Bell schedule" title="Bell schedule">🔔</a>
+       aria-label="Bell schedule" title="Bell schedule"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></a>
     <a id="instagram-link" href="https://www.instagram.com/dusdchat/" target="_blank" rel="noopener noreferrer"
        aria-label="Follow us on Instagram" title="Follow us on Instagram">
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="18" height="18" rx="5"/>
-        <circle cx="12" cy="12" r="4"/>
-        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-      </svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg>
     </a>
     <button id="announcements-btn" type="button" aria-haspopup="dialog" aria-controls="announcements-popover"
             aria-label="What's new" title="What's new">
-      <span aria-hidden="true">📣</span>
+      <svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>
       <span id="announcements-badge" class="badge-dot" hidden></span>
     </button>
     <button id="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu-panel"
             aria-expanded="false" aria-label="Menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-ellipsis"/></svg>
     </button>
   </header>
 
@@ -1037,12 +1110,12 @@
        (sessionStorage) — not forever — so it doesn't nag mid-session but
        still gets a fresh chance to be seen on the next visit. -->
   <div id="install-banner" role="region" aria-label="Install app">
-    <span class="install-banner-icon" aria-hidden="true">📲</span>
+    <span class="install-banner-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-smartphone"/></svg></span>
     <span class="install-banner-text" id="install-banner-text">Install app</span>
     <button id="install-btn" type="button" aria-label="Install app">
       <span id="install-btn-label">Install</span>
     </button>
-    <button id="install-banner-dismiss" type="button" aria-label="Dismiss">×</button>
+    <button id="install-banner-dismiss" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
 
   <!-- Update-available banner — same "own explicit strip" treatment as
@@ -1054,10 +1127,10 @@
        action is an explicit tap. Dismissing hides it for this tab only
        (in-memory, no storage) since a real reload makes it moot anyway. -->
   <div id="update-banner" role="region" aria-label="Update available">
-    <span class="install-banner-icon" aria-hidden="true">🔄</span>
+    <span class="install-banner-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg></span>
     <span class="install-banner-text">A new version is available.</span>
     <button id="update-banner-btn" type="button" aria-label="Refresh">Refresh</button>
-    <button id="update-banner-dismiss" type="button" aria-label="Dismiss">×</button>
+    <button id="update-banner-dismiss" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
 
   <div id="voice-status" aria-live="polite" role="status"></div>
@@ -1069,7 +1142,7 @@
        header — only its markup location and visual style changed, so none
        of the wiring further down needed to change. -->
   <div id="menu-panel" class="popover menu-panel" role="dialog" aria-labelledby="menu-panel-title">
-    <button class="close" type="button" aria-label="Dismiss">×</button>
+    <button class="close" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     <div id="menu-panel-title" style="font-weight: 600; margin-bottom: 6px;">Menu</div>
 
     <button id="theme-toggle-btn" type="button" class="menu-row" aria-label="Toggle dark mode"></button>
@@ -1077,31 +1150,31 @@
     <button id="speak-toggle" type="button" class="menu-row" aria-pressed="false"
             aria-label="Turn on spoken replies" title="Turn on spoken replies">
       <span class="menu-row-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2c0-1.77-1.02-3.29-2.5-4.03v8.06c1.48-.74 2.5-2.26 2.5-4.03zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="#i-volume-2"/></svg>
       </span>
       <span class="menu-row-label">Spoken replies</span>
     </button>
 
     <button id="a11y-settings-btn" type="button" class="menu-row" aria-haspopup="dialog"
             aria-controls="a11y-panel" aria-expanded="false" aria-label="Accessibility settings">
-      <span class="menu-row-icon" aria-hidden="true">Aa</span>
+      <span class="menu-row-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-accessibility"/></svg></span>
       <span class="menu-row-label">Accessibility settings</span>
     </button>
 
     <button id="lang-toggle-btn" type="button" class="menu-row" aria-haspopup="dialog"
             aria-controls="lang-panel" aria-expanded="false" aria-label="Change language">
-      <span class="menu-row-icon" aria-hidden="true">🌐</span>
+      <span class="menu-row-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg></span>
       <span class="menu-row-label">Language</span>
       <span class="menu-row-value"></span>
     </button>
 
     <button id="help-btn" type="button" class="menu-row" aria-label="Help &amp; support">
-      <span class="menu-row-icon" aria-hidden="true">❓</span>
+      <span class="menu-row-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-circle-help"/></svg></span>
       <span class="menu-row-label" id="help-btn-label">Help &amp; support</span>
     </button>
 
     <button id="clear-btn" type="button" class="menu-row" aria-label="Clear conversation">
-      <span class="menu-row-icon" aria-hidden="true">🧹</span>
+      <span class="menu-row-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg></span>
       <span class="menu-row-label" id="clear-btn-label">Clear conversation</span>
     </button>
 
@@ -1109,41 +1182,41 @@
   </div>
 
   <div id="ios-install-hint" class="popover" role="dialog" aria-labelledby="ios-install-title">
-    <button class="close" type="button" aria-label="Dismiss">×</button>
+    <button class="close" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     <div id="ios-install-title" style="font-weight: 600; margin-bottom: 6px;">Install this app</div>
     <div>
-      Tap the <strong>Share</strong> icon <span aria-hidden="true">⬆︎</span>,
+      Tap the <strong>Share</strong> icon <svg class="icon" style="width: 1.1em; height: 1.1em; vertical-align: -0.2em;" aria-hidden="true"><use href="#i-share"/></svg>,
       then choose <kbd>Add to Home Screen</kbd>.
     </div>
   </div>
 
   <div id="announcements-popover" class="popover" role="dialog" aria-labelledby="announcements-title">
-    <button class="close" type="button" aria-label="Dismiss">×</button>
+    <button class="close" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     <div id="announcements-title" style="font-weight: 600; margin-bottom: 6px;">What's new</div>
     <div id="announcements-list"></div>
   </div>
 
   <div id="help-popover" class="popover" role="dialog" aria-labelledby="help-title">
-    <button class="close" type="button" aria-label="Dismiss">×</button>
+    <button class="close" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     <div id="help-title" style="font-weight: 600; margin-bottom: 6px;">Need help?</div>
     <div style="margin-bottom: 12px;">
       Something not working, or an idea for the assistant? Let us know below.
     </div>
     <div class="help-actions">
-      <button id="report-open-btn" type="button" class="help-action-btn">🐞 Report a problem or idea</button>
-      <button id="thanks-btn" type="button" class="help-action-btn">🙏 Send thanks</button>
+      <button id="report-open-btn" type="button" class="help-action-btn"><svg class="icon" aria-hidden="true"><use href="#i-bug"/></svg>Report a problem or idea</button>
+      <button id="thanks-btn" type="button" class="help-action-btn"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Send thanks</button>
     </div>
   </div>
 
   <div id="report-popover" class="popover" role="dialog" aria-labelledby="report-title">
-    <button class="close" type="button" aria-label="Dismiss">×</button>
+    <button class="close" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     <div id="report-title" style="font-weight: 600; margin-bottom: 6px;">Report a problem or idea</div>
     <form id="report-form">
       <fieldset class="form-field" style="border: none; padding: 0; margin: 0;">
         <legend style="padding: 0; margin-bottom: 4px;">What's this about?</legend>
         <div class="a11y-options">
-          <label><input type="radio" name="report_type" value="problem" checked> 🐞 A problem</label>
-          <label><input type="radio" name="report_type" value="feature"> 💡 A feature idea</label>
+          <label><input type="radio" name="report_type" value="problem" checked> A problem</label>
+          <label><input type="radio" name="report_type" value="feature"> A feature idea</label>
         </div>
       </fieldset>
       <label class="form-field">
@@ -1170,7 +1243,7 @@
   </div>
 
   <div id="a11y-panel" class="popover" role="dialog" aria-labelledby="a11y-panel-title">
-    <button class="close" type="button" aria-label="Dismiss">×</button>
+    <button class="close" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     <div id="a11y-panel-title" style="font-weight: 600; margin-bottom: 10px;">Accessibility settings</div>
 
     <fieldset class="a11y-group">
@@ -1209,7 +1282,7 @@
   </div>
 
   <div id="lang-panel" class="popover" role="dialog" aria-labelledby="lang-panel-title">
-    <button class="close" type="button" aria-label="Dismiss">×</button>
+    <button class="close" type="button" aria-label="Dismiss"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
     <div id="lang-panel-title" style="font-weight: 600; margin-bottom: 10px;">Language</div>
     <fieldset class="a11y-group">
       <legend>Chat language</legend>
@@ -1246,12 +1319,12 @@
   <div id="input-row">
     <button id="mic-btn" type="button" aria-pressed="false"
             aria-label="Start voice input" title="Start voice input">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg>
     </button>
     <input id="input" type="text" placeholder="Ask a question..." autocomplete="off"
            autocapitalize="sentences" enterkeyhint="send">
     <button id="send" aria-label="Send">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
     </button>
   </div>
 
@@ -1306,12 +1379,8 @@
       const root = document.documentElement;
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
 
-      // Sun icon (Material "light_mode") and moon icon (Material "dark_mode"),
-      // both 24x24 viewBoxes to match the other header icon buttons.
-      const SUN_ICON_SVG =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41.39.39 1.03.39 1.41 0l1.06-1.06z"/></svg>';
-      const MOON_ICON_SVG =
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.3 2.01a9.97 9.97 0 00-2.31.2C13.6 3.1 16 6.27 16 10c0 4.42-3.58 8-8 8-1.55 0-3-.44-4.21-1.21C5.24 19.05 8.42 21 12 21c5.52 0 10-4.48 10-10 0-4.9-3.53-8.97-8.19-9.8-.5-.1-1.01-.16-1.51-.19z"/></svg>';
+      const SUN_ICON_SVG = '<svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>';
+      const MOON_ICON_SVG = '<svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>';
 
       function currentlyDark() {
         const stored = localStorage.getItem(THEME_KEY);
@@ -1376,7 +1445,7 @@
 
       btn.addEventListener("click", async () => {
         helpPopover.classList.remove("visible");
-        showToast("🙏 Thanks sent!");
+        showToast("Thanks sent");
         try {
           await fetch(withToken("/feedback/thanks"), {
             method: "POST",
@@ -1444,7 +1513,7 @@
           }
           popover.classList.remove("visible");
           form.reset();
-          showToast("✅ Report submitted — thank you!");
+          showToast("Report sent. Thank you!");
         } catch (err) {
           errorEl.textContent = "Couldn't reach the server. Check your connection and try again.";
           errorEl.hidden = false;
@@ -1805,7 +1874,7 @@
           if (id === schoolId) {
             const check = document.createElement("span");
             check.className = "school-sheet-check";
-            check.textContent = "✓";
+            check.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>';
             item.appendChild(check);
           }
           item.addEventListener("click", () => { setActiveSchool(id); closeSheet(); });
@@ -1995,7 +2064,78 @@
       if (!localStorage.getItem("wms-theme")) applySchoolTheme(schoolId);
     });
 
-    function addMessage(role, text) {
+    // The agent writes a few fixed emoji markers into its replies ("📍
+    // Source", "🥗 Nutrition info", the feedback prompt). They're swapped for
+    // icons here rather than changed in the agent, so the reply text itself
+    // stays plain and readable in history, logs and spoken replies.
+    const REPLY_ICONS = {
+      "📍": "map-pin", "🥗": "salad", "💬": "message-circle",
+      "👍": "thumbs-up", "👎": "thumbs-down", "🙏": "heart",
+    };
+    const REPLY_ICON_RE = new RegExp("(" + Object.keys(REPLY_ICONS).join("|") + ")️?", "gu");
+
+    function iconSvg(name, className) {
+      return '<svg class="icon' + (className ? " " + className : "") +
+        '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+    }
+
+    function feedbackRow() {
+      const row = document.createElement("div");
+      row.className = "feedback-row";
+      const label = document.createElement("span");
+      label.textContent = "Was this helpful?";
+      row.appendChild(label);
+      // The agent's passive-feedback flow (app/agent.py) takes "1" or "2" as
+      // the next message, so the buttons just send that. Typing it still works.
+      [["1", "thumbs-up", "Helpful"], ["2", "thumbs-down", "Not helpful"]].forEach(([value, icon, name]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "feedback-btn";
+        btn.setAttribute("aria-label", name);
+        btn.title = name;
+        btn.innerHTML = iconSvg(icon);
+        btn.addEventListener("click", () => sendMessage(value, name));
+        row.appendChild(btn);
+      });
+      return row;
+    }
+
+    function decorateBotBubble(bubble, fromHistory) {
+      // "---\n💬 *Was this helpful?* Reply *1* 👍 or *2* 👎" → thumbs buttons.
+      // Restored history drops it: the agent only accepts an answer as the
+      // very next message, so an old prompt can't be answered anymore.
+      const prompt = Array.from(bubble.querySelectorAll("p"))
+        .find((p) => p.textContent.includes("Was this helpful?"));
+      if (prompt) {
+        const rule = prompt.previousElementSibling;
+        if (rule && rule.tagName === "HR") rule.remove();
+        if (fromHistory) prompt.remove();
+        else prompt.replaceWith(feedbackRow());
+      }
+
+      const walker = document.createTreeWalker(bubble, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      textNodes.forEach((node) => {
+        const text = node.nodeValue;
+        REPLY_ICON_RE.lastIndex = 0;
+        if (!REPLY_ICON_RE.test(text)) return;
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        text.replace(REPLY_ICON_RE, (match, emoji, offset) => {
+          frag.append(text.slice(last, offset));
+          const holder = document.createElement("span");
+          holder.innerHTML = iconSvg(REPLY_ICONS[emoji], "inline-icon");
+          frag.append(holder.firstChild);
+          last = offset + match.length;
+          return match;
+        });
+        frag.append(text.slice(last));
+        node.replaceWith(frag);
+      });
+    }
+
+    function addMessage(role, text, fromHistory) {
       const wrapper = document.createElement("div");
       wrapper.className = "msg " + role;
 
@@ -2005,6 +2145,7 @@
         // Bot replies render as Markdown; sanitize before injecting since the
         // reply may echo untrusted content the agent scraped from the web.
         bubble.innerHTML = DOMPurify.sanitize(marked.parse(text));
+        decorateBotBubble(bubble, fromHistory);
         // Open links (e.g. the "📍 Source:" citation) in a new tab instead of
         // navigating away from the chat.
         bubble.querySelectorAll("a").forEach((a) => {
@@ -2027,7 +2168,7 @@
       return wrapper;
     }
 
-    async function sendMessage(overrideText) {
+    async function sendMessage(overrideText, displayText) {
       // overrideText lets callers (e.g. the "New conversation" button) send a
       // specific message without it ever having been typed into #input.
       // Guard against a second call landing while one is already in flight —
@@ -2049,7 +2190,12 @@
       // wiping messagesEl on success (further down) already removes this
       // bubble along with everything else once the clear is confirmed.
       const isClearCommand = ["clear", "/clear"].includes(text.toLowerCase());
-      addMessage("user", text);
+      // Any message answers (or skips) a pending feedback prompt, so its
+      // buttons would be stale from here on.
+      messagesEl.querySelectorAll(".feedback-row").forEach((row) => row.remove());
+      // displayText: what the bubble shows when it isn't the raw message,
+      // e.g. "Helpful" for a thumbs-up that sends "1".
+      addMessage("user", displayText || text);
       const pending = addMessage("pending", "");
 
       try {
@@ -2433,7 +2579,7 @@
         divider.className = "history-divider";
         divider.textContent = "— continued from earlier —";
         messagesEl.appendChild(divider);
-        messages.forEach((m) => addMessage(m.role === "assistant" ? "bot" : "user", m.content));
+        messages.forEach((m) => addMessage(m.role === "assistant" ? "bot" : "user", m.content, true));
         messagesEl.scrollTop = messagesEl.scrollHeight;
       } catch (err) {
         // Network error — leave the widget as a fresh session.
