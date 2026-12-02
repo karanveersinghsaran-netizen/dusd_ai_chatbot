@@ -37,6 +37,68 @@ C3 pattern, interrupted by the Oct 15-16 no-school days). Put that kind of
 mid-cycle gap in the day-map's `"notes"` rather than inventing a cycle
 boundary for it.
 
+## Cycle 4 2026 (Nov 30 - Dec 18), both bands
+
+Every PDF is linked from the district's menus page,
+https://www.schoolnutritionandfitness.com/index.php?sid=2203112030183753&page=menus
+(the `menus/` and `nutriinfo/` folders themselves return 403). Calendars:
+`6-8_Menu_Dec_2026.pdf`, `HS_Menu_Dec_2026.pdf` ("November 30 - December
+18"). Nutrition: `6-8_Dec_Jan_2026_Nutrition.pdf.pdf` and
+`9-12_Dec_Jan_2026_Nutrition.pdf.pdf` (the double extension is the
+district's), titled `26-27 SY C4 MENU (NOV 30-JAN 29)`. `end_date` is
+**Dec 18**, not Jan 29: as with Cycle 3, no calendar yet covers January,
+and Dec 21 - Jan 4 is Winter Break. No no-school days fall inside the
+range. Dec 18 is a TK-8 minimum day, but meals are still served.
+
+Day-maps were drafted with `scripts/read_menu_calendar.py`, which assigns
+blocks to weekday columns by position. HS Nov 2026 abbreviated its
+headers to `Mon`..`Fri`.
+
+**New PDF layout:** only the first page of each section repeats the
+`Day | ... Menu Item` header row, and continuation pages start straight
+on data. The parser used to skip any table without that header, which
+silently dropped *every lunch dish*. It now treats a headerless
+full-width table after a header as a continuation.
+
+Overrides (an override is a complete replacement, as before):
+
+- **6-8 "Chicken Sandwich"**: extracted EMPTY. Its real rows (Chicken
+  Filet soy/wheat; Bun, Hamburger wheat/soy/sesame) sit under the Lunch
+  header at the bottom of page 1 with no Day marker, so they glued onto
+  breakfast's `Cereal, Variety` (which shows a spurious `sesame` but is
+  never served from a lunch day-map). Real set: `sesame, soy, wheat`.
+- **9-12 "Mushroom Swiss Pretzel Beef Burger with Potato Wedges"**:
+  extracted as `egg` only. Its first rows (Pretzel Bun wheat; Beef Patty;
+  Swiss Cheese milk) sit at the bottom of page 2 and glued onto *Grilled
+  Cheese with Tomato Soup*, which already has `milk, soy, wheat`, so
+  nothing is visibly wrong there. Real set: `egg, milk, wheat`.
+- **9-12 "Ravioli with Alfredo pesto sauce and Broccoli"**: extracted as
+  `milk` only. Its `Jumbo Cheese Raviloli` row (wheat/milk) is the last row
+  of page 3 and glued onto *Chicken Wings with Hawaiian Roll*, again with no
+  visible effect. Real set: `milk, wheat`.
+
+**"Cheese Enchiladas" (9-12) genuinely lists only `milk`**: Pepper Jack
+Cheese Enchiladas milk, Enchilada Sauce none, Mozzarella milk. Not an
+extraction loss.
+
+Name conflicts. Each carries both names, using the calendar's name plus
+"(listed in the district nutrition document as ...)", with an override
+equal to the nutrition PDF's set:
+
+- 9-12 Monday *Spicy Buffalo Chicken Pizza* / *BBQ Chicken Pizza*: the
+  same unresolved conflict as Cycle 3.
+- 9-12 Tuesday *Veggie Quesadilla* / *Bean Cheese Quesadilla*: tortilla,
+  mozzarella, black beans, fajita mix, so the same dish.
+- 6-8 daily *Bosco Sticks with Marinara Sauce* / *Cheesy Dippers with
+  Marinara Sauce*: the ingredient row itself says `Bosco Sticks`.
+
+Wording-only differences use the nutrition PDF's name: *Teriyaki Chicken
+Rice Bowl* → *Teriyaki Rice Bowl with Chicken*, *Cheesy Lasagna Roll-Ups* →
+*Cheesy Lasagna Roll ups*, *Buffalo Bites with Potato Wedges* → *... with
+Crispy Potatoes Wedges*, *Chicken Teriyaki Noodles* → *Teriyaki Chicken
+Noodle*. The calendars' "Salad Bar" (6-8) has no nutrition entry, so it's
+left out, as in earlier cycles.
+
 ## Cycle 3 2026 (Oct 12 - Nov 20), 6-8
 
 From `_6-8_Oct_2026_Nutrition.pdf` (note the leading underscore in the
