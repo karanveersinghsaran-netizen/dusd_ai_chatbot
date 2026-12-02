@@ -17,15 +17,28 @@ cycle covers this date", so the data can never drift from the period it
 claims to describe.
 """
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import List, Optional, Tuple
 
+from app.services.calendar import get_no_school_ranges
 from app.timezone_utils import pacific_today
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "lunch_menus"
 
 _WEEKDAY_ORDER = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+
+# Where each district lists its CURRENT menu PDFs. The per-cycle menu_url is a
+# single month's calendar and the school record's lunch_menu_url goes stale
+# with every cycle, so this is the one link that's right for a date past the
+# loaded data.
+DISTRICT_MENU_PAGES = {
+    "dusd": "https://www.schoolnutritionandfitness.com/index.php?sid=2203112030183753&page=menus",
+}
+
+# How far past the last loaded cycle to list no-school dates. Long enough to
+# cover the break that usually follows a cycle (Winter Break is 15 days).
+_NO_SCHOOL_LOOKAHEAD = timedelta(days=21)
 
 # Status of the cycle we ended up serving, relative to the date asked about.
 _CURRENT = "current"
@@ -215,7 +228,41 @@ def get_lunch_menu_text(
     if upcoming:
         lines.extend(_render_upcoming_block(upcoming, cycle))
 
+    lines.extend(_render_coverage_block(district_id, today, cycles[-1]["_end"]))
     return "\n".join(lines)
+
+
+def _render_coverage_block(district_id: str, today: date, last_end: date) -> List[str]:
+    """What the menu above does NOT cover, so a date outside it gets the
+    right answer. Asked "what's for lunch on Dec 21?" with data through Dec
+    18, the model said the menu wasn't available yet and sent the user to the
+    school homepage, when Dec 21 was the first day of Winter Break. The
+    district calendar already knew; the lunch tool just never showed it
+    (#206)."""
+    window_end = max(last_end, today) + _NO_SCHOOL_LOOKAHEAD
+    ranges = get_no_school_ranges(today, window_end, district_id)
+    lines = []
+    if ranges:
+        lines += [
+            "",
+            "=== NO SCHOOL, SO NO MEALS SERVED (district calendar) ===",
+            "For a date below, say there is no school that day. Do NOT say its menu "
+            "isn't available.",
+        ]
+        for first, last, name in ranges:
+            span = _format_date(first) if first == last else (
+                f"{_format_date(first)} through {_format_date(last)}")
+            lines.append(f"- {span}: {name}")
+
+    menus_page = DISTRICT_MENU_PAGES.get(district_id)
+    lines += [
+        "",
+        f"Menus are loaded through {_format_date(last_end)}. For a SCHOOL day after "
+        "that, say its menu isn't loaded here yet"
+        + (f" and link the district's menus page, which lists the current menus: {menus_page}"
+           if menus_page else ""),
+    ]
+    return lines
 
 
 def _render_cycle_body(cycle: dict, weekday_suffix: str = "") -> List[str]:

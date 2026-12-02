@@ -189,6 +189,26 @@ def get_upcoming_no_school_days(today: date, district_id: str, limit: int = 20) 
     return "Upcoming no-school days:\n" + "\n".join(f"- {r}" for r in result)
 
 
+def get_no_school_ranges(start: date, end: date, district_id: str) -> List[tuple]:
+    """(first day, last day, name) for every break and no-school weekday
+    overlapping start..end, sorted by first day. Loads each school-year
+    calendar the range spans. A no-school day inside a break (Christmas
+    inside Winter Break) is folded into the break rather than listed twice."""
+    keys = {_school_year_key_for(start), _school_year_key_for(end)}
+    breaks, days = [], {}
+    for key in sorted(keys):
+        cal = _load_district_calendar(district_id, key)
+        breaks += [b for b in cal.get("breaks", []) if b["end"] >= start and b["start"] <= end]
+        days.update({d: r for d, r in cal.get("no_school_days", {}).items() if start <= d <= end})
+
+    ranges = [(b["start"], b["end"], b["name"]) for b in breaks]
+    ranges += [
+        (d, d, reason) for d, reason in days.items()
+        if d.weekday() < 5 and not any(b["start"] <= d <= b["end"] for b in breaks)
+    ]
+    return sorted(ranges)
+
+
 def count_school_days_until(today: date, target: date, district_id: str) -> int:
     """Count school days strictly between `today` (exclusive) and `target`
     (exclusive) — a weekday that is not a no-school day and does not fall
