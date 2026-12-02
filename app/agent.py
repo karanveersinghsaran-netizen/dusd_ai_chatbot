@@ -1147,8 +1147,8 @@ CRITICAL RULES:
                     user_id, feedback_type="passive", sentiment=sentiment,
                     raw=user_message,
                 )
-                ack = "Thanks for the feedback! 🙏" if sentiment == "positive" \
-                    else "Sorry to hear that! 🙏 You can tap the help button (?) above to report a problem or idea."
+                ack = "Thanks for the feedback!" if sentiment == "positive" \
+                    else "Sorry to hear that. You can report a problem or idea from Help & support in the menu."
                 return ChatReply(ack + " How else can I help you?", False)
             # Not a feedback reply — fall through and treat as a new question
 
