@@ -1,6 +1,6 @@
 """Unit tests for the lunch menu service (app/services/lunch_menu.py)."""
 import json
-from datetime import date
+from datetime import date, timedelta
 from unittest.mock import patch
 
 import pytest
@@ -319,3 +319,63 @@ def test_urls_are_none_when_the_cycle_omits_them(tmp_path):
     _write(tmp_path, {k: v for k, v in CYCLE_2.items() if not k.endswith("_url")})
     with patch("app.services.lunch_menu.DATA_DIR", tmp_path):
         assert get_lunch_menu_urls("acme", "6-8", IN_CYCLE_2) == (None, None)
+
+
+# ── what the menu doesn't cover (#206) ──────────────────────────────────────
+
+WINTER_BREAK = (date(2026, 12, 21), date(2027, 1, 4), "Winter Break")
+
+
+def test_lists_no_school_dates_so_a_break_isnt_read_as_a_missing_menu(two_cycle_dir):
+    """Asked about Dec 21 with menus through Dec 18, the model said the menu
+    wasn't available yet. Dec 21 was the first day of Winter Break."""
+    with patch("app.services.lunch_menu.get_no_school_ranges", return_value=[WINTER_BREAK]):
+        text = get_lunch_menu_text("acme", "6-8", on_date=date(2026, 11, 2))
+    assert "NO SCHOOL, SO NO MEALS SERVED" in text
+    assert "December 21, 2026 through January 4, 2027: Winter Break" in text
+
+
+def test_single_no_school_day_is_listed_without_a_range(two_cycle_dir):
+    veterans_day = (date(2026, 11, 11), date(2026, 11, 11), "Veterans Day Holiday")
+    with patch("app.services.lunch_menu.get_no_school_ranges", return_value=[veterans_day]):
+        text = get_lunch_menu_text("acme", "6-8", on_date=date(2026, 11, 2))
+    assert "- November 11, 2026: Veterans Day Holiday" in text
+
+
+def test_no_school_window_runs_past_the_last_loaded_cycle(two_cycle_dir):
+    """The window starts today and runs past the LAST loaded cycle (not the
+    one being served), far enough to catch the break that follows it."""
+    with patch("app.services.lunch_menu.get_no_school_ranges", return_value=[]) as ranges:
+        get_lunch_menu_text("acme", "6-8", on_date=IN_CYCLE_2)
+    start, end, district = ranges.call_args.args
+    assert (start, district) == (IN_CYCLE_2, "acme")
+    assert end == date(2026, 11, 20) + timedelta(days=21)
+
+
+def test_no_school_window_starts_from_today_once_every_cycle_has_ended(menu_dir):
+    today = date(2026, 12, 1)
+    with patch("app.services.lunch_menu.get_no_school_ranges", return_value=[]) as ranges:
+        get_lunch_menu_text("acme", "6-8", on_date=today)
+    assert ranges.call_args.args[1] == today + timedelta(days=21)
+
+
+def test_omits_the_no_school_block_when_there_are_none(menu_dir):
+    with patch("app.services.lunch_menu.get_no_school_ranges", return_value=[]):
+        text = get_lunch_menu_text("acme", "6-8", on_date=IN_CYCLE_2)
+    assert "NO SCHOOL" not in text
+
+
+def test_states_how_far_menus_are_loaded_and_where_to_send_the_user(two_cycle_dir):
+    pages = {"acme": "https://example.test/menus"}
+    with patch("app.services.lunch_menu.get_no_school_ranges", return_value=[]), \
+            patch.dict("app.services.lunch_menu.DISTRICT_MENU_PAGES", pages):
+        text = get_lunch_menu_text("acme", "6-8", on_date=IN_CYCLE_2)
+    assert "Menus are loaded through November 20, 2026" in text
+    assert "https://example.test/menus" in text
+
+
+def test_coverage_line_has_no_link_for_a_district_without_a_menus_page(menu_dir):
+    with patch("app.services.lunch_menu.get_no_school_ranges", return_value=[]):
+        text = get_lunch_menu_text("acme", "6-8", on_date=IN_CYCLE_2)
+    assert "Menus are loaded through October 9, 2026" in text
+    assert "menus page" not in text

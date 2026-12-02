@@ -26,6 +26,7 @@ import pytest
 
 from app.services.calendar import (
     count_school_days_until,
+    get_no_school_ranges,
     get_school_day_status,
     get_today_status,
     get_upcoming_events,
@@ -270,3 +271,29 @@ def test_agent_datetime_suffix_date_table_has_correct_weekday_date_pairs(monkeyp
     assert "Tuesday, November 03, 2026 (yesterday)" in suffix
     assert "Wednesday, November 04, 2026 (today)" in suffix
     assert "Thursday, November 05, 2026 (tomorrow)" in suffix
+
+
+# ── get_no_school_ranges (against the real 2026-27 DUSD calendar) ──────────
+
+def test_no_school_ranges_folds_holidays_into_the_break_they_fall_in():
+    """Christmas and New Year's Day are inside Winter Break; listing them
+    separately would read as three separate closures."""
+    ranges = get_no_school_ranges(date(2026, 12, 1), date(2027, 1, 10), "dusd")
+    assert ranges == [(date(2026, 12, 21), date(2027, 1, 4), "Winter Break")]
+
+
+def test_no_school_ranges_lists_single_days_and_breaks_in_date_order():
+    ranges = get_no_school_ranges(date(2026, 11, 1), date(2026, 11, 30), "dusd")
+    assert ranges == [
+        (date(2026, 11, 11), date(2026, 11, 11), "Veterans Day Holiday"),
+        (date(2026, 11, 23), date(2026, 11, 27), "Thanksgiving Break"),
+    ]
+
+
+def test_no_school_ranges_includes_a_break_that_only_overlaps_the_window():
+    ranges = get_no_school_ranges(date(2026, 12, 28), date(2026, 12, 29), "dusd")
+    assert ranges == [(date(2026, 12, 21), date(2027, 1, 4), "Winter Break")]
+
+
+def test_no_school_ranges_is_empty_for_an_unknown_district():
+    assert get_no_school_ranges(date(2026, 12, 1), date(2027, 1, 10), "nowhere") == []
