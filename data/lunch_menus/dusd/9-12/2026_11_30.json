@@ -1,0 +1,152 @@
+{
+  "days": {
+    "Monday": [
+      {
+        "name": "Spicy Buffalo Chicken Pizza (listed in the district nutrition document as BBQ Chicken Pizza)",
+        "allergens": [
+          "milk",
+          "soy",
+          "wheat"
+        ]
+      },
+      {
+        "name": "Cheese Pizza",
+        "allergens": [
+          "milk",
+          "soy",
+          "wheat"
+        ]
+      }
+    ],
+    "Tuesday": [
+      {
+        "name": "Pulled Pork Sandwich",
+        "allergens": [
+          "egg",
+          "sesame",
+          "soy",
+          "wheat"
+        ]
+      },
+      {
+        "name": "Veggie Quesadilla (listed in the district nutrition document as Bean Cheese Quesadilla)",
+        "allergens": [
+          "milk",
+          "soy",
+          "wheat"
+        ]
+      }
+    ],
+    "Wednesday": [
+      {
+        "name": "Buffalo Bites with Crispy Potatoes Wedges",
+        "allergens": [
+          "milk",
+          "soy",
+          "wheat"
+        ]
+      },
+      {
+        "name": "Grilled Cheese with Tomato Soup",
+        "allergens": [
+          "milk",
+          "soy",
+          "wheat"
+        ]
+      }
+    ],
+    "Thursday": [
+      {
+        "name": "Mushroom Swiss Pretzel Beef Burger with Potato Wedges",
+        "allergens": [
+          "egg",
+          "milk",
+          "wheat"
+        ]
+      },
+      {
+        "name": "Mushroom Swiss Pretzel Black Bean Burger with Potato Wedges",
+        "allergens": [
+          "egg",
+          "milk",
+          "soy",
+          "wheat"
+        ]
+      }
+    ],
+    "Friday": [
+      {
+        "name": "Teriyaki Chicken Noodle",
+        "allergens": [
+          "soy",
+          "wheat"
+        ]
+      },
+      {
+        "name": "Cheese Enchiladas",
+        "allergens": [
+          "milk"
+        ]
+      }
+    ]
+  },
+  "daily_options": [
+    {
+      "name": "Chicken Wings with Hawaiian Roll",
+      "allergens": [
+        "milk",
+        "wheat"
+      ]
+    },
+    {
+      "name": "Ravioli with Alfredo pesto sauce and Broccoli",
+      "allergens": [
+        "milk",
+        "wheat"
+      ]
+    },
+    {
+      "name": "Salad, Spicy Chicken",
+      "allergens": [
+        "egg",
+        "fish",
+        "milk",
+        "wheat"
+      ]
+    },
+    {
+      "name": "Garden Salad",
+      "allergens": [
+        "egg",
+        "fish",
+        "milk",
+        "wheat"
+      ]
+    },
+    {
+      "name": "Caesar Salad",
+      "allergens": [
+        "egg",
+        "fish",
+        "milk",
+        "wheat"
+      ]
+    },
+    {
+      "name": "Protein Box",
+      "allergens": [
+        "egg",
+        "milk",
+        "sesame",
+        "soy",
+        "wheat"
+      ]
+    }
+  ],
+  "period_label": "Cycle 4",
+  "start_date": "2026-11-30",
+  "end_date": "2026-12-18",
+  "peanut_tree_nut_free": true,
+  "menu_url": "https://www.schoolnutritionandfitness.com/schools/dusd_2203112030183753/menus/HS_Menu_Dec_2026.pdf",
+  "nutrition_url": "https://www.schoolnutritionandfitness.com/schools/dusd_2203112030183753/nutriinfo/9-12_Dec_Jan_2026_Nutrition.pdf.pdf"
+}

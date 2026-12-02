@@ -159,6 +159,53 @@ def test_extract_skips_non_data_tables():
     assert result == {}
 
 
+def _headerless_pdf(pages):
+    """Like _fake_pdf, but only tables flagged with header=True get the
+    "Day" header row — the Cycle 4 (Nov 30 2026) layout, where continuation
+    pages start straight on data rows."""
+    doc = MagicMock()
+    page_mocks = []
+    for tables in pages:
+        page = MagicMock()
+        table_mocks = []
+        for header, rows in tables:
+            table = MagicMock()
+            table.extract.return_value = ([HEADER_ROW] if header else []) + rows
+            table_mocks.append(table)
+        page.find_tables.return_value = MagicMock(tables=table_mocks)
+        page_mocks.append(page)
+    doc.__iter__ = lambda self: iter(page_mocks)
+    return doc
+
+
+def test_extract_reads_headerless_continuation_pages():
+    """Every lunch dish in the Cycle 4 PDFs sits on a page without the
+    header row; requiring it on every page dropped all of them."""
+    page1 = [["M", "Waffles", "Waffle", "-", "-", "-", "-", "-", "-", "wheat, egg"]]
+    page2 = [
+        ["M", "Chicken Sandwich", "Bun", "-", "-", "-", "-", "-", "-", "wheat, soy"],
+        ["TU", "Rice Bowl", "Teriyaki Sauce", "-", "-", "-", "-", "-", "-", "soy"],
+    ]
+    doc = _headerless_pdf([[(True, page1)], [(False, page2)]])
+    with patch("scripts.parse_lunch_menu.fitz.open", return_value=doc):
+        result = _extract_dish_allergens("fake.pdf")
+    assert result == {
+        "Waffles": {"wheat", "egg"},
+        "Chicken Sandwich": {"wheat", "soy"},
+        "Rice Bowl": {"soy"},
+    }
+
+
+def test_extract_ignores_headerless_tables_before_any_header():
+    """A headerless table only counts as a continuation of a menu table
+    already seen — not as the start of one."""
+    stray = [["M", "Not A Dish", "x", "-", "-", "-", "-", "-", "-", "milk"]]
+    doc = _headerless_pdf([[(False, stray)]])
+    with patch("scripts.parse_lunch_menu.fitz.open", return_value=doc):
+        result = _extract_dish_allergens("fake.pdf")
+    assert result == {}
+
+
 # ── _resolve / parse ─────────────────────────────────────────────────────────
 
 DISH_ALLERGENS = {

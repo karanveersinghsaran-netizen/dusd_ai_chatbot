@@ -121,12 +121,23 @@ def _extract_dish_allergens(pdf_path: Path) -> Dict[str, Set[str]]:
     and hand-corrected for the initial Cycle 2 2026 data; see
     scripts/lunch_menu_day_maps/README.md for the specific corrections."""
     segments: List[List[list]] = []
+    in_menu_table = False
     for page in fitz.open(pdf_path):
         for table in page.find_tables().tables:
             rows = table.extract()
-            if not rows or rows[0][0] != "Day":
+            if not rows:
                 continue
-            for row in rows[1:]:
+            # Older PDFs repeat the "Day | ... Menu Item | ..." header on every
+            # page; from Cycle 4 (Nov 30 2026) only the first page of each
+            # section has it, and continuation pages start straight on data.
+            # A headerless table counts only once a header has been seen, and
+            # only at the menu table's full width.
+            if rows[0][0] == "Day":
+                in_menu_table = True
+                rows = rows[1:]
+            elif not (in_menu_table and len(rows[0]) >= 10):
+                continue
+            for row in rows:
                 if len(row) < 10:
                     continue
                 if _clean_cell(row[1]) in _HEADER_ECHO_NAMES:
