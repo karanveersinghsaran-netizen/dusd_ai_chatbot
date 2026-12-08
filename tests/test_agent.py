@@ -1505,8 +1505,10 @@ def test_override_suffix_states_the_veterans_day_week_the_friday_before(dhs_agen
 
 def test_override_suffix_expires_on_its_own_once_the_dates_have_passed(dhs_agent):
     """Nothing to edit out afterwards: a month later the block is simply gone,
-    and well before the week it hasn't appeared yet either."""
-    with patch("app.agent.pacific_now", return_value=_pacific(2026, 12, 15)):
+    and well before the week it hasn't appeared yet either. "Later" is
+    summer break, far from any real DHS override: Dec 15 used to be here,
+    until finals week was recorded."""
+    with patch("app.agent.pacific_now", return_value=_pacific(2027, 6, 30)):
         assert dhs_agent._bell_schedule_override_suffix() is None
     with patch("app.agent.pacific_now", return_value=_pacific(2026, 10, 1)):
         assert dhs_agent._bell_schedule_override_suffix() is None
@@ -1571,7 +1573,8 @@ def test_call_api_appends_overrides_as_an_uncached_block_only_while_in_effect(dh
     assert "November 10, 2026" not in system[0]["text"]
     assert sum("cache_control" in b for b in system) == 1
 
-    with patch("app.agent.pacific_now", return_value=_pacific(2026, 12, 15)):
+    # Summer break: no real DHS override is anywhere near it.
+    with patch("app.agent.pacific_now", return_value=_pacific(2027, 6, 30)):
         dhs_agent._call_api([{"role": "user", "content": "hi"}])
     system = dhs_agent.client.beta.messages.create.call_args[1]["system"]
     assert not any(header in b["text"] for b in system)
